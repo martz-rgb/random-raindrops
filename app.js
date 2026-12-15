@@ -3,9 +3,9 @@ const THEME_STORAGE_KEY = "raindrop_theme";
 const API_URL = `https://api.raindrop.io/rest/v1/raindrops/0`  // 0 = All bookmarks
 
 const VIEW_MODES = [
-    { className: "", label: "⊞ Cards" },
-    { className: "gallery-view", label: "🖼️ Gallery" },
-    { className: "list-view", label: "☰ List" }
+    { className: "", label: "⊞" },
+    { className: "gallery-view", label: "🖼\uFE0E" },
+    { className: "list-view", label: "☰" }
 ];
 
 const LIGHT_GRADIENTS = [
@@ -57,7 +57,7 @@ function getToken() {
 
 function applyTheme() {
     document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
-    themeBtn.textContent = isDark ? "☀️" : "🌙";
+    themeBtn.textContent = isDark ? "☀\uFE0E" : "☾";
 
     // Sync iOS Safari top status bar color with --bg
     if (themeMeta) {

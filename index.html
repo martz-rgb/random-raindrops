@@ -227,11 +227,12 @@
             border-radius: 4px;
         }
 
+        /* 
         .controls {
             display: flex;
             align-items: center;
             gap: 0.75rem;
-        }
+        } */
 
         input[type="number"] {
             padding: 0.55rem;
@@ -253,6 +254,58 @@
         .icon-btn:hover {
             background: var(--btn-hover);
         }
+
+        .controls,
+        .icon-group,
+        .action-group {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        /* Mobile 3-row layout */
+        @media (max-width: 600px) {
+            header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.75rem;
+            }
+
+            header h1 {
+                margin: 0;
+                font-size: 1.5rem;
+                text-align: center;
+            }
+
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.6rem;
+            }
+
+            /* Row 2: Theme, Token, and View buttons evenly spaced */
+            .icon-group {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 0.5rem;
+            }
+
+            .icon-group .icon-btn {
+                padding: 0.6rem;
+                font-size: 1.1rem;
+            }
+
+            /* Row 3: Count input + wide Pick Random button */
+            .action-group {
+                display: flex;
+                gap: 0.5rem;
+            }
+
+            .action-group #refresh-btn {
+                flex: 1;
+                /* Fills the remaining width for an easy thumb tap */
+            }
+        }
     </style>
 </head>
 
@@ -261,12 +314,16 @@
     <header>
         <h1>Random Raindrops</h1>
         <div class="controls">
-            <button id="theme-btn" class="icon-btn" title="Toggle Dark Mode">🌙</button>
-            <button id="token-btn" class="icon-btn" title="Change API Token">🔑 Token</button>
-            <button id="view-btn" class="icon-btn" title="Switch view">⊞ Cards</button>
-            <label for="drop-count">Count:</label>
-            <input type="number" id="drop-count" min="1" max="10" value="3">
-            <button id="refresh-btn">Pick Random</button>
+            <div class="icon-group">
+                <button id="theme-btn" class="icon-btn" title="Toggle Dark Mode">☾</button>
+                <button id="token-btn" class="icon-btn" title="Change API Token">⚿</button>
+                <button id="view-btn" class="icon-btn" title="Switch view">⊞</button>
+            </div>
+            <div class="action-group">
+                <label for="drop-count">Count:</label>
+                <input type="number" id="drop-count" min="1" max="10" value="3">
+                <button id="refresh-btn">Pick Random</button>
+            </div>
         </div>
     </header>
 
