@@ -6,12 +6,38 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Random Raindrops</title>
     <style>
+        :root {
+            --bg: #f9f9fb;
+            --text: #111111;
+            --card-bg: #ffffff;
+            --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            --btn-bg: #ffffff;
+            --btn-hover: #f0f0f5;
+            --border: #cccccc;
+            --tag-bg: #eef2ff;
+            --tag-text: #3730a3;
+        }
+
+        [data-theme="dark"] {
+            --bg: #0f1115;
+            --text: #f3f4f6;
+            --card-bg: #1a1d24;
+            --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            --btn-bg: #1a1d24;
+            --btn-hover: #262a34;
+            --border: #323744;
+            --tag-bg: #252b3b;
+            --tag-text: #93c5fd;
+        }
+
         body {
             font-family: system-ui, sans-serif;
             max-width: 900px;
             margin: 2rem auto;
             padding: 0 1rem;
-            background: #f9f9fb;
+            background: var(--bg);
+            color: var(--text);
+            transition: background 0.2s ease, color 0.2s ease;
         }
 
         header {
@@ -144,10 +170,10 @@
         }
 
         .card {
-            background: white;
+            background: var(--card-bg);
             border-radius: 8px;
             overflow: hidden;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            box-shadow: var(--card-shadow);
             display: flex;
             flex-direction: column;
         }
@@ -170,7 +196,7 @@
         .card-title {
             font-weight: bold;
             text-decoration: none;
-            color: #111;
+            color: var(--text);
             font-size: 1.1rem;
         }
 
@@ -193,8 +219,8 @@
         }
 
         .tag {
-            background: #eef2ff;
-            color: #3730a3;
+            background: var(--tag-bg);
+            color: var(--tag-text);
             font-size: 0.8rem;
             padding: 0.2rem 0.5rem;
             border-radius: 4px;
@@ -216,14 +242,15 @@
         }
 
         /* Secondary style for the view toggle button */
-        .icon-btn {
-            background: white;
-            color: #111;
-            border: 1px solid #ccc;
+        .icon-btn,
+        input[type="number"] {
+            background: var(--btn-bg);
+            color: var(--text);
+            border: 1px solid var(--border);
         }
 
         .icon-btn:hover {
-            background: #f0f0f5;
+            background: var(--btn-hover);
         }
     </style>
 </head>
@@ -233,6 +260,7 @@
     <header>
         <h1>Random Raindrops</h1>
         <div class="controls">
+            <button id="theme-btn" class="icon-btn" title="Toggle Dark Mode">🌙</button>
             <button id="token-btn" class="icon-btn" title="Change API Token">🔑 Token</button>
             <button id="view-btn" class="icon-btn" title="Switch view">⊞ Cards</button>
             <label for="drop-count">Count:</label>

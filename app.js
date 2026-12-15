@@ -1,20 +1,31 @@
 const TOKEN_STORAGE_KEY = "raindrop_test_token";
+const THEME_STORAGE_KEY = "raindrop_theme";
 const API_URL = `https://api.raindrop.io/rest/v1/raindrops/0`  // 0 = All bookmarks
 
-const PASTEL_GRADIENTS = [
+const LIGHT_GRADIENTS = [
     ["#ff9a9e", "#fecfef"], // Soft Peach -> Pink
     ["#a1c4fd", "#c2e9fb"], // Sky Blue -> Ice
     ["#d4fc79", "#96e6a1"], // Mint -> Soft Lime
     ["#fccb90", "#d57eeb"], // Warm Apricot -> Lavender
     ["#e0c3fc", "#8ec5fc"]  // Lilac -> Periwinkle
 ];
-const PLACEHOLDERS = PASTEL_GRADIENTS.map((_, i) => createGradientPlaceholder(i));
+
+const DARK_GRADIENTS = [
+    ["#2b1e38", "#4a2545"], // Deep Plum -> Berry
+    ["#16222a", "#3a6073"], // Midnight -> Slate Blue
+    ["#132a24", "#245447"], // Dark Forest -> Emerald
+    ["#2c1f2d", "#51344d"], // Dusk Aubergine -> Mauve
+    ["#1b233a", "#2e3f66"]  // Deep Indigo -> Steel
+];
+const LIGHT_PLACEHOLDERS = LIGHT_GRADIENTS.map((_, i) => createGradientPlaceholder(LIGHT_GRADIENTS, i));
+const DARK_PLACEHOLDERS = DARK_GRADIENTS.map((_, i) => createGradientPlaceholder(DARK_GRADIENTS, i));
 
 const container = document.getElementById("cards-container");
 const refreshBtn = document.getElementById("refresh-btn");
 const countInput = document.getElementById("drop-count");
 const viewBtn = document.getElementById("view-btn");
 const tokenBtn = document.getElementById("token-btn");
+const themeBtn = document.getElementById("theme-btn");
 
 const VIEW_MODES = [
     { className: "", label: "⊞ Cards" },
@@ -24,6 +35,7 @@ const VIEW_MODES = [
 
 let currentDrops = [];
 let currentViewIndex = 0;
+let isDark = localStorage.getItem(THEME_STORAGE_KEY) === "dark";
 
 function getToken() {
     let token = localStorage.getItem(TOKEN_STORAGE_KEY);
@@ -36,6 +48,20 @@ function getToken() {
     }
     return token;
 }
+
+function applyTheme() {
+    document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+    themeBtn.textContent = isDark ? "☀️" : "🌙";
+    if (currentDrops.length > 0) {
+        renderCards(currentDrops); // Re-renders cards immediately so placeholder gradients swap too
+    }
+}
+
+themeBtn.addEventListener("click", () => {
+    isDark = !isDark;
+    localStorage.setItem(THEME_STORAGE_KEY, isDark ? "dark" : "light");
+    applyTheme();
+});
 
 tokenBtn.addEventListener("click", () => {
     const current = localStorage.getItem(TOKEN_STORAGE_KEY) || "";
@@ -151,7 +177,8 @@ function getColumnCount() {
 }
 
 function createCardElement(drop, index) {
-    const fallbackImg = PLACEHOLDERS[index % PLACEHOLDERS.length];
+    const activePlaceholders = isDark ? DARK_PLACEHOLDERS : LIGHT_PLACEHOLDERS;
+    const fallbackImg = activePlaceholders[index % activePlaceholders.length];
     const coverImg = drop.cover || fallbackImg;
     const tagsHtml = (drop.tags || [])
         .map(tag => `<span class="tag">#${tag}</span>`)
@@ -201,13 +228,13 @@ function renderCards(drops) {
 
 
 // Generates a gradient PNG for a given palette index
-function createGradientPlaceholder(index, width = 400, height = 240) {
+function createGradientPlaceholder(palette, index, width = 400, height = 240) {
     const canvas = document.createElement("canvas");
     canvas.width = width;
     canvas.height = height;
     const ctx = canvas.getContext("2d");
 
-    const [color1, color2] = PASTEL_GRADIENTS[index % PASTEL_GRADIENTS.length];
+    const [color1, color2] = palette[index % palette.length];;
     const gradient = ctx.createLinearGradient(0, 0, width, height);
     gradient.addColorStop(0, color1);
     gradient.addColorStop(1, color2);
@@ -219,4 +246,5 @@ function createGradientPlaceholder(index, width = 400, height = 240) {
 }
 
 refreshBtn.addEventListener("click", loadRandomDrops);
+applyTheme();
 loadRandomDrops();
