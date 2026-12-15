@@ -2,6 +2,12 @@ const TOKEN_STORAGE_KEY = "raindrop_test_token";
 const THEME_STORAGE_KEY = "raindrop_theme";
 const API_URL = `https://api.raindrop.io/rest/v1/raindrops/0`  // 0 = All bookmarks
 
+const VIEW_MODES = [
+    { className: "", label: "⊞ Cards" },
+    { className: "gallery-view", label: "🖼️ Gallery" },
+    { className: "list-view", label: "☰ List" }
+];
+
 const LIGHT_GRADIENTS = [
     ["#ff9a9e", "#fecfef"], // Soft Peach -> Pink
     ["#a1c4fd", "#c2e9fb"], // Sky Blue -> Ice
@@ -27,15 +33,15 @@ const viewBtn = document.getElementById("view-btn");
 const tokenBtn = document.getElementById("token-btn");
 const themeBtn = document.getElementById("theme-btn");
 
-const VIEW_MODES = [
-    { className: "", label: "⊞ Cards" },
-    { className: "gallery-view", label: "🖼️ Gallery" },
-    { className: "list-view", label: "☰ List" }
-];
+const themeMeta = document.getElementById("theme-color-meta");
 
 let currentDrops = [];
 let currentViewIndex = 0;
-let isDark = localStorage.getItem(THEME_STORAGE_KEY) === "dark";
+
+// Use saved choice if it exists; otherwise match iOS/desktop system preference
+const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+const systemPrefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+let isDark = savedTheme ? savedTheme === "dark" : systemPrefersDark;
 
 function getToken() {
     let token = localStorage.getItem(TOKEN_STORAGE_KEY);
@@ -52,6 +58,12 @@ function getToken() {
 function applyTheme() {
     document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
     themeBtn.textContent = isDark ? "☀️" : "🌙";
+
+    // Sync iOS Safari top status bar color with --bg
+    if (themeMeta) {
+        themeMeta.setAttribute("content", isDark ? "#0f1115" : "#f9f9fb");
+    }
+
     if (currentDrops.length > 0) {
         renderCards(currentDrops); // Re-renders cards immediately so placeholder gradients swap too
     }
