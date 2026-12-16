@@ -284,10 +284,10 @@ function createAppleTouchIcon() {
     // Draw a crisp centered white raindrop shape
     ctx.fillStyle = "#ffffff";
     ctx.beginPath();
-    ctx.moveTo(90, 38);
-    ctx.bezierCurveTo(90, 38, 132, 84, 132, 110);
-    ctx.arc(90, 110, 42, 0, Math.PI, false);
-    ctx.bezierCurveTo(48, 84, 90, 38, 90, 38);
+    ctx.moveTo(90, 34);
+    ctx.bezierCurveTo(90, 34, 132, 80, 132, 106);
+    ctx.arc(90, 106, 42, 0, Math.PI, false);
+    ctx.bezierCurveTo(48, 80, 90, 34, 90, 34);
     ctx.closePath();
     ctx.fill();
 
@@ -314,7 +314,8 @@ function getColumnCount() {
     return 1;
 }
 
-createAppleTouchIcon();
+// Use static image of icon instead
+//createAppleTouchIcon();
 applyTheme();
 applyViewMode();
 
