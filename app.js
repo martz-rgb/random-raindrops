@@ -1,5 +1,7 @@
 const TOKEN_STORAGE_KEY = "raindrop_test_token";
 const THEME_STORAGE_KEY = "raindrop_theme";
+const VIEW_STORAGE_KEY = "raindrop_view_index";
+const COUNT_STORAGE_KEY = "raindrop_count";
 const API_URL = `https://api.raindrop.io/rest/v1/raindrops/0`  // 0 = All bookmarks
 
 const VIEW_MODES = [
@@ -36,43 +38,45 @@ const themeBtn = document.getElementById("theme-btn");
 const themeMeta = document.getElementById("theme-color-meta");
 
 let currentDrops = [];
-let currentViewIndex = 0;
+let lastColCount = getColumnCount();
+let resizeScheduled = false;
 
 // Use saved choice if it exists; otherwise match iOS/desktop system preference
 const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
 const systemPrefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
 let isDark = savedTheme ? savedTheme === "dark" : systemPrefersDark;
 
-function getToken() {
-    let token = localStorage.getItem(TOKEN_STORAGE_KEY);
-    if (!token) {
-        token = prompt("Paste your Raindrop.io Test Token (saved locally on this device):");
-        if (token && token.trim()) {
-            token = token.trim();
-            localStorage.setItem(TOKEN_STORAGE_KEY, token);
-        }
-    }
-    return token;
+// Restore saved view index on startup (defaults to 0 if none or invalid)
+const savedView = parseInt(localStorage.getItem(VIEW_STORAGE_KEY), 10);
+let currentViewIndex = Number.isInteger(savedView) && savedView >= 0 && savedView < VIEW_MODES.length
+    ? savedView
+    : 0;
+
+// Restore saved count (clamped safely between 1 and 10, defaulting to 3)
+const savedCount = parseInt(localStorage.getItem(COUNT_STORAGE_KEY), 10);
+if (Number.isInteger(savedCount)) {
+    countInput.value = Math.min(10, Math.max(1, savedCount));
 }
 
-function applyTheme() {
-    document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
-    themeBtn.textContent = isDark ? "☀\uFE0E" : "☾";
+countInput.addEventListener("change", () => {
+    const raw = parseInt(countInput.value, 10) || 3;
+    const clamped = Math.min(10, Math.max(1, raw));
+    countInput.value = clamped;
+    localStorage.setItem(COUNT_STORAGE_KEY, clamped);
+});
 
-    // Sync iOS Safari top status bar color with --bg
-    if (themeMeta) {
-        themeMeta.setAttribute("content", isDark ? "#0f1115" : "#f9f9fb");
-    }
-
-    if (currentDrops.length > 0) {
-        renderCards(currentDrops); // Re-renders cards immediately so placeholder gradients swap too
-    }
-}
+refreshBtn.addEventListener("click", loadRandomDrops);
 
 themeBtn.addEventListener("click", () => {
     isDark = !isDark;
     localStorage.setItem(THEME_STORAGE_KEY, isDark ? "dark" : "light");
     applyTheme();
+});
+
+viewBtn.addEventListener("click", () => {
+    currentViewIndex = (currentViewIndex + 1) % VIEW_MODES.length;
+    localStorage.setItem(VIEW_STORAGE_KEY, currentViewIndex); // Save new choice
+    applyViewMode();
 });
 
 tokenBtn.addEventListener("click", () => {
@@ -89,23 +93,6 @@ tokenBtn.addEventListener("click", () => {
     }
 });
 
-viewBtn.addEventListener("click", () => {
-    // Remove previous mode class if one was active
-    const prevClass = VIEW_MODES[currentViewIndex].className;
-    if (prevClass) container.classList.remove(prevClass);
-
-    currentViewIndex = (currentViewIndex + 1) % VIEW_MODES.length;
-
-    // Apply new mode class and update button label
-    const nextMode = VIEW_MODES[currentViewIndex];
-    if (nextMode.className) container.classList.add(nextMode.className);
-    viewBtn.textContent = nextMode.label;
-
-    renderCards(currentDrops)
-});
-
-let lastColCount = getColumnCount();
-let resizeScheduled = false;
 
 window.addEventListener("resize", () => {
     if (resizeScheduled) return;
@@ -122,6 +109,35 @@ window.addEventListener("resize", () => {
         }
     });
 });
+
+function applyTheme() {
+    document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+    themeBtn.textContent = isDark ? "☀\uFE0E" : "☾";
+
+    // Sync iOS Safari top status bar color with --bg
+    if (themeMeta) {
+        themeMeta.setAttribute("content", isDark ? "#0f1115" : "#f9f9fb");
+    }
+
+    if (currentDrops.length > 0) {
+        renderCards(currentDrops); // Re-renders cards immediately so placeholder gradients swap too
+    }
+}
+
+function applyViewMode() {
+    VIEW_MODES.forEach(mode => {
+        if (mode.className) container.classList.remove(mode.className);
+    });
+
+    const activeMode = VIEW_MODES[currentViewIndex];
+    if (activeMode.className) container.classList.add(activeMode.className);
+    viewBtn.textContent = activeMode.label;
+
+    if (currentDrops.length > 0) {
+        renderCards(currentDrops);
+    }
+}
+
 
 async function loadRandomDrops() {
     const token = getToken();
@@ -181,11 +197,29 @@ async function loadRandomDrops() {
     }
 }
 
-function getColumnCount() {
-    const width = container.clientWidth;
-    if (width >= 700) return 3;
-    if (width >= 460) return 2;
-    return 1;
+function renderCards(drops) {
+    container.innerHTML = "";
+    const isGallery = VIEW_MODES[currentViewIndex].className === "gallery-view";
+
+    if (!isGallery) {
+        drops.forEach((drop, index) => {
+            container.appendChild(createCardElement(drop, index));
+        });
+        return;
+    }
+
+    // Create column containers and distribute cards left-to-right (0, 1, 2, 0, 1, 2...)
+    const colCount = Math.min(getColumnCount(), drops.length || 1);
+    const columns = Array.from({ length: colCount }, () => {
+        const col = document.createElement("div");
+        col.className = "masonry-column";
+        container.appendChild(col);
+        return col;
+    });
+
+    drops.forEach((drop, index) => {
+        columns[index % colCount].appendChild(createCardElement(drop, index));
+    });
 }
 
 function createCardElement(drop, index) {
@@ -212,33 +246,6 @@ function createCardElement(drop, index) {
     return card;
 }
 
-
-function renderCards(drops) {
-    container.innerHTML = "";
-    const isGallery = VIEW_MODES[currentViewIndex].className === "gallery-view";
-
-    if (!isGallery) {
-        drops.forEach((drop, index) => {
-            container.appendChild(createCardElement(drop, index));
-        });
-        return;
-    }
-
-    // Create column containers and distribute cards left-to-right (0, 1, 2, 0, 1, 2...)
-    const colCount = Math.min(getColumnCount(), drops.length || 1);
-    const columns = Array.from({ length: colCount }, () => {
-        const col = document.createElement("div");
-        col.className = "masonry-column";
-        container.appendChild(col);
-        return col;
-    });
-
-    drops.forEach((drop, index) => {
-        columns[index % colCount].appendChild(createCardElement(drop, index));
-    });
-}
-
-
 // Generates a gradient PNG for a given palette index
 function createGradientPlaceholder(palette, index, width = 400, height = 240) {
     const canvas = document.createElement("canvas");
@@ -257,6 +264,58 @@ function createGradientPlaceholder(palette, index, width = 400, height = 240) {
     return canvas.toDataURL("image/png");
 }
 
-refreshBtn.addEventListener("click", loadRandomDrops);
+function createAppleTouchIcon() {
+    const iconLink = document.getElementById("apple-touch-icon");
+    if (!iconLink) return;
+
+    const size = 180;
+    const canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext("2d");
+
+    // Rich blue gradient background (iOS automatically applies rounded corners)
+    const bg = ctx.createLinearGradient(0, 0, size, size);
+    bg.addColorStop(0, "#0070f3");
+    bg.addColorStop(1, "#3b82f6");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, size, size);
+
+    // Draw a crisp centered white raindrop shape
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.moveTo(90, 38);
+    ctx.bezierCurveTo(90, 38, 132, 84, 132, 110);
+    ctx.arc(90, 110, 42, 0, Math.PI, false);
+    ctx.bezierCurveTo(48, 84, 90, 38, 90, 38);
+    ctx.closePath();
+    ctx.fill();
+
+    iconLink.href = canvas.toDataURL("image/png");
+}
+
+
+function getToken() {
+    let token = localStorage.getItem(TOKEN_STORAGE_KEY);
+    if (!token) {
+        token = prompt("Paste your Raindrop.io Test Token (saved locally on this device):");
+        if (token && token.trim()) {
+            token = token.trim();
+            localStorage.setItem(TOKEN_STORAGE_KEY, token);
+        }
+    }
+    return token;
+}
+
+function getColumnCount() {
+    const width = container.clientWidth;
+    if (width >= 700) return 3;
+    if (width >= 460) return 2;
+    return 1;
+}
+
+createAppleTouchIcon();
 applyTheme();
+applyViewMode();
+
 loadRandomDrops();
