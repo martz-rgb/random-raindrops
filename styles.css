@@ -249,6 +249,11 @@ input[type="number"] {
     border: 1px solid var(--border);
 }
 
+.icon-btn svg {
+    display: block;
+    margin: auto;
+}
+
 .icon-btn:hover {
     background: var(--btn-hover);
 }

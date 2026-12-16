@@ -5,9 +5,9 @@ const COUNT_STORAGE_KEY = "raindrop_count";
 const API_URL = `https://api.raindrop.io/rest/v1/raindrops/0`  // 0 = All bookmarks
 
 const VIEW_MODES = [
-    { className: "", label: "⊞" },
-    { className: "gallery-view", label: "🖼\uFE0E" },
-    { className: "list-view", label: "☰" }
+    { className: "", iconId: "icon-cards" },
+    { className: "gallery-view", iconId: "icon-gallery" },
+    { className: "list-view", iconId: "icon-list" }
 ];
 
 const LIGHT_GRADIENTS = [
@@ -112,7 +112,8 @@ window.addEventListener("resize", () => {
 
 function applyTheme() {
     document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
-    themeBtn.textContent = isDark ? "☀\uFE0E" : "☾";
+    const themeIconId = isDark ? "icon-sun" : "icon-moon";
+    themeBtn.innerHTML = `<svg width="16" height="16"><use href="#${themeIconId}"/></svg>`;
 
     // Sync iOS Safari top status bar color with --bg
     if (themeMeta) {
@@ -131,7 +132,7 @@ function applyViewMode() {
 
     const activeMode = VIEW_MODES[currentViewIndex];
     if (activeMode.className) container.classList.add(activeMode.className);
-    viewBtn.textContent = activeMode.label;
+    viewBtn.innerHTML = `<svg width="16" height="16"><use href="#${activeMode.iconId}"/></svg>`;
 
     if (currentDrops.length > 0) {
         renderCards(currentDrops);

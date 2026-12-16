@@ -16,9 +16,15 @@
         <h1>Random Raindrops</h1>
         <div class="controls">
             <div class="icon-group">
-                <button id="theme-btn" class="icon-btn" title="Toggle Dark Mode">☾</button>
-                <button id="token-btn" class="icon-btn" title="Change API Token">⚿</button>
-                <button id="view-btn" class="icon-btn" title="Switch view">⊞</button>
+                <button id="theme-btn" class="icon-btn" title="Toggle Dark Mode"><svg width="16" height="16">
+                        <use href="#icon-moon" />
+                    </svg></button>
+                <button id="token-btn" class="icon-btn" title="Change API Token"><svg width="16" height="16">
+                        <use href="#icon-key" />
+                    </svg></button>
+                <button id="view-btn" class="icon-btn" title="Switch view"><svg width="16" height="16">
+                        <use href="#icon-cards" />
+                    </svg></button>
             </div>
             <div class="action-group">
                 <label for="drop-count">Count:</label>
@@ -35,6 +41,52 @@
         <span>·</span>
         <a href="https://github.com/martz-rgb/random-raindrops" target="_blank" rel="noopener noreferrer">GitHub</a>
     </footer>
+
+    <svg style="display: none;" aria-hidden="true">
+        <symbol id="icon-cards" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="2" y="3" width="5" height="10" rx="1" />
+            <rect x="9" y="3" width="5" height="10" rx="1" />
+        </symbol>
+
+        <symbol id="icon-gallery" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="2" y="2" width="5" height="7" rx="1" />
+            <rect x="9" y="2" width="5" height="4" rx="1" />
+            <rect x="2" y="11" width="5" height="3" rx="1" />
+            <rect x="9" y="8" width="5" height="6" rx="1" />
+        </symbol>
+
+        <symbol id="icon-list" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <line x1="2" y1="4" x2="14" y2="4" />
+            <line x1="2" y1="8" x2="14" y2="8" />
+            <line x1="2" y1="12" x2="14" y2="12" />
+        </symbol>
+
+        <symbol id="icon-sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"
+            stroke-linecap="round">
+            <circle cx="8" cy="8" r="3" />
+            <line x1="8" y1="1.5" x2="8" y2="3" />
+            <line x1="8" y1="13" x2="8" y2="14.5" />
+            <line x1="1.5" y1="8" x2="3" y2="8" />
+            <line x1="13" y1="8" x2="14.5" y2="8" />
+            <line x1="3.4" y1="3.4" x2="4.5" y2="4.5" />
+            <line x1="11.5" y1="11.5" x2="12.6" y2="12.6" />
+            <line x1="12.6" y1="3.4" x2="11.5" y2="4.5" />
+            <line x1="4.5" y1="11.5" x2="3.4" y2="12.6" />
+        </symbol>
+
+        <symbol id="icon-moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13.5 10.2A5.8 5.8 0 0 1 5.8 2.5a5.8 5.8 0 1 0 7.7 7.7z" />
+        </symbol>
+
+        <symbol id="icon-key" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="5.5" cy="10.5" r="3" />
+            <line x1="7.8" y1="8.2" x2="13.5" y2="2.5" />
+            <line x1="11.5" y1="4.5" x2="13.5" y2="6.5" />
+            <line x1="13.5" y1="2.5" x2="14.5" y2="3.5" />
+        </symbol>
+    </svg>
 
     <script src="app.js"></script>
 </body>
