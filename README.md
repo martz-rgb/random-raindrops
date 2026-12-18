@@ -12,6 +12,7 @@ Features:
    - theme — 'light' or 'dark'
    - view — 0 (Cards), 1 (Gallery), or 2 (List)
    - count — number of cards from 1 to 10
+
 Example: https://<username>.github.io/random-raindrops/#token=YOUR_TOKEN&theme=dark&view=1&count=6
 
 If you run into any bugs or have questions about the app, feel free to reach out via GitHub Issues.
