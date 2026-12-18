@@ -1,7 +1,7 @@
-const TOKEN_STORAGE_KEY = "raindrop_test_token";
-const THEME_STORAGE_KEY = "raindrop_theme";
-const VIEW_STORAGE_KEY = "raindrop_view_index";
-const COUNT_STORAGE_KEY = "raindrop_count";
+const TOKEN_STORAGE_KEY = "raindrop_test_token"; // uuid string
+const THEME_STORAGE_KEY = "raindrop_theme"; // 'dark' or 'light' string constants
+const VIEW_STORAGE_KEY = "raindrop_view_index"; // 0, 1 or 2 integer constants = Cards, Gallery or List
+const COUNT_STORAGE_KEY = "raindrop_count"; // 1 to 10 integer
 const API_URL = `https://api.raindrop.io/rest/v1/raindrops/0`  // 0 = All bookmarks
 
 const VIEW_MODES = [
@@ -41,58 +41,89 @@ let currentDrops = [];
 let lastColCount = getColumnCount();
 let resizeScheduled = false;
 
-// Use saved choice if it exists; otherwise match iOS/desktop system preference
-const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+const { savedToken, savedTheme, savedView, savedCount } = initSettings();
+
+let currentToken = savedToken;
+
 const systemPrefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
 let isDark = savedTheme ? savedTheme === "dark" : systemPrefersDark;
 
-// Restore saved view index on startup (defaults to 0 if none or invalid)
-const savedView = parseInt(localStorage.getItem(VIEW_STORAGE_KEY), 10);
 let currentViewIndex = Number.isInteger(savedView) && savedView >= 0 && savedView < VIEW_MODES.length
     ? savedView
     : 0;
 
-// Restore saved count (clamped safely between 1 and 10, defaulting to 3)
-const savedCount = parseInt(localStorage.getItem(COUNT_STORAGE_KEY), 10);
 if (Number.isInteger(savedCount)) {
     countInput.value = Math.min(10, Math.max(1, savedCount));
 }
 
-countInput.addEventListener("change", () => {
-    const raw = parseInt(countInput.value, 10) || 3;
-    const clamped = Math.min(10, Math.max(1, raw));
-    countInput.value = clamped;
-    localStorage.setItem(COUNT_STORAGE_KEY, clamped);
-});
+function initSettings() {
+    const hashParams = new URLSearchParams(window.location.hash.slice(1));
 
-refreshBtn.addEventListener("click", loadRandomDrops);
+    let savedToken = hashParams.get("token")?.trim() || null;
+    let savedTheme = hashParams.get("theme")?.trim().toLowerCase() || null;
+    let savedView = hashParams.has("view") ? parseInt(hashParams.get("view"), 10) : NaN;
+    let savedCount = hashParams.has("count") ? parseInt(hashParams.get("count"), 10) : NaN;
+
+    try {
+        if (!savedToken) {
+            savedToken = localStorage.getItem(TOKEN_STORAGE_KEY);
+        } else {
+            try { localStorage.setItem(TOKEN_STORAGE_KEY, savedToken); } catch (e) { }
+        }
+        if (!savedTheme) {
+            savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+        } else {
+            try { localStorage.setItem(THEME_STORAGE_KEY, savedTheme); } catch (e) { }
+        }
+        if (Number.isNaN(savedView)) {
+            savedView = parseInt(localStorage.getItem(VIEW_STORAGE_KEY), 10);
+        } else {
+            try { localStorage.setItem(VIEW_STORAGE_KEY, savedView); } catch (e) { }
+        }
+        if (Number.isNaN(savedCount)) {
+            savedCount = parseInt(localStorage.getItem(COUNT_STORAGE_KEY), 10);
+        } else {
+            try { localStorage.setItem(COUNT_STORAGE_KEY, savedCount); } catch (e) { }
+        }
+    } catch (e) { }
+
+    return { savedToken, savedTheme, savedView, savedCount };
+}
+
+tokenBtn.addEventListener("click", () => {
+    const updated = prompt("Enter a new Raindrop.io Test Token (or leave empty to clear):", currentToken);
+    if (updated === null) return;
+
+    currentToken = updated.trim() || null;
+    if (currentToken) {
+        try { localStorage.setItem(TOKEN_STORAGE_KEY, currentToken); } catch (e) { }
+        loadRandomDrops();
+    } else {
+        try { localStorage.removeItem(TOKEN_STORAGE_KEY); } catch (e) { }
+        container.innerHTML = "<p>Token cleared. Click <strong>Pick Random</strong> or the key icon to set one.</p>";
+    }
+});
 
 themeBtn.addEventListener("click", () => {
     isDark = !isDark;
-    localStorage.setItem(THEME_STORAGE_KEY, isDark ? "dark" : "light");
+    try { localStorage.setItem(THEME_STORAGE_KEY, isDark ? "dark" : "light"); } catch (e) { }
     applyTheme();
 });
 
 viewBtn.addEventListener("click", () => {
     currentViewIndex = (currentViewIndex + 1) % VIEW_MODES.length;
-    localStorage.setItem(VIEW_STORAGE_KEY, currentViewIndex); // Save new choice
+    try { localStorage.setItem(VIEW_STORAGE_KEY, currentViewIndex); } catch (e) { }
     applyViewMode();
 });
 
-tokenBtn.addEventListener("click", () => {
-    const current = localStorage.getItem(TOKEN_STORAGE_KEY) || "";
-    const updated = prompt("Enter a new Raindrop.io Test Token (or leave empty to clear):", current);
-    if (updated === null) return; // User clicked Cancel
-
-    if (updated.trim()) {
-        localStorage.setItem(TOKEN_STORAGE_KEY, updated.trim());
-        loadRandomDrops();
-    } else {
-        localStorage.removeItem(TOKEN_STORAGE_KEY);
-        container.innerHTML = "<p>Token cleared. Click <strong>Pick Random</strong> or <strong>🔑 Token</strong> to enter a new one.</p>";
-    }
+countInput.addEventListener("change", () => {
+    const raw = parseInt(countInput.value, 10) || 3;
+    const clamped = Math.min(10, Math.max(1, raw));
+    countInput.value = clamped;
+    try { localStorage.setItem(COUNT_STORAGE_KEY, clamped); } catch (e) { }
 });
 
+refreshBtn.addEventListener("click", loadRandomDrops);
 
 window.addEventListener("resize", () => {
     if (resizeScheduled) return;
@@ -121,7 +152,7 @@ function applyTheme() {
     }
 
     if (currentDrops.length > 0) {
-        renderCards(currentDrops); // Re-renders cards immediately so placeholder gradients swap too
+        renderCards(currentDrops);
     }
 }
 
@@ -151,14 +182,14 @@ async function loadRandomDrops() {
     const headers = { Authorization: `Bearer ${token}` };
 
     const rawCount = parseInt(countInput.value, 10) || 3;
-    const requestedCount = Math.min(10, Math.max(1, rawCount)); // Clamps between 1 and 10
-    countInput.value = requestedCount; // Updates the box if someone manually typed 0 or 99
+    const requestedCount = Math.min(10, Math.max(1, rawCount));
+    countInput.value = requestedCount;
 
     try {
         // 1. Load only 1 bookmark to get the total count
         const countRes = await fetch(`${API_URL}?perpage=1`, { headers });
         if (countRes.status === 401) {
-            localStorage.removeItem(TOKEN_STORAGE_KEY);
+            try { localStorage.removeItem(TOKEN_STORAGE_KEY); } catch (e) { }
             throw new Error("Invalid token (401). Click 🔑 Token to enter a valid one.");
         }
         if (!countRes.ok) throw new Error(`API Error: ${countRes.status}`);
@@ -247,7 +278,6 @@ function createCardElement(drop, index) {
     return card;
 }
 
-// Generates a gradient PNG for a given palette index
 function createGradientPlaceholder(palette, index, width = 400, height = 240) {
     const canvas = document.createElement("canvas");
     canvas.width = width;
@@ -297,15 +327,14 @@ function createAppleTouchIcon() {
 
 
 function getToken() {
-    let token = localStorage.getItem(TOKEN_STORAGE_KEY);
-    if (!token) {
-        token = prompt("Paste your Raindrop.io Test Token (saved locally on this device):");
-        if (token && token.trim()) {
-            token = token.trim();
-            localStorage.setItem(TOKEN_STORAGE_KEY, token);
+    if (!currentToken) {
+        const input = prompt("Paste your Raindrop.io Test Token:");
+        if (input && input.trim()) {
+            currentToken = input.trim();
+            try { localStorage.setItem(TOKEN_STORAGE_KEY, currentToken); } catch (e) { }
         }
     }
-    return token;
+    return currentToken;
 }
 
 function getColumnCount() {
